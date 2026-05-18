@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class Login extends StatefulWidget {
-  const Login({super.key});
+class Crear extends StatefulWidget {
+  const Crear({super.key});
 
   @override
-  State<Login> createState() => _LoginState();
+  State<Crear> createState() => _CrearState();
 }
 
-class _LoginState extends State<Login> {
+class _CrearState extends State<Crear> {
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
   bool passwordVisible=false; 
   late String email, password;
+
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,6 @@ class _LoginState extends State<Login> {
           'Rincón del cine',
           style: TextStyle(color: Colors.white),
         ),
-        automaticallyImplyLeading: false,
       ),
 
       body: Form(
@@ -33,6 +34,14 @@ class _LoginState extends State<Login> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
+              const Text(
+                'Registro',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 28.0),
               Text(
                   "Correo Electrónico",
                   style: TextStyle(
@@ -58,7 +67,7 @@ class _LoginState extends State<Login> {
                   return null;
                 },
                 onSaved: (value) {
-                  email= value!;
+                  email = value!;
                 },
               ),
               const SizedBox(height: 45.0),
@@ -98,7 +107,7 @@ class _LoginState extends State<Login> {
                   return null;
                 },
                 onSaved: (value) {
-                  password= value!;
+                  password = value!;
                 },
                  keyboardType: TextInputType.visiblePassword,
                  textInputAction: TextInputAction.done,
@@ -111,23 +120,27 @@ class _LoginState extends State<Login> {
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
-                String message = '';
+                  String message = '';
+
                   if (_formKey.currentState!.validate()) {
                     _formKey.currentState!.save();
+
                     try {
-                      await FirebaseAuth.instance.signInWithEmailAndPassword(
-                        email: email,
-                        password: password,
+                      await _firebaseAuth.createUserWithEmailAndPassword(
+                        email: email.trim(),
+                        password: password.trim(),
                       );
+
                       if (!context.mounted) return;
-                      Navigator.pushReplacementNamed(context, '/home');
+                      Navigator.pushReplacementNamed(context, '/login');
 
                     } on FirebaseAuthException catch (e) {
-                      if (e.code == 'invalid-login-credentials') {
-                        message = 'Información invalida';
-                      } else {
-                        message = e.code;
+                      if (e.code == 'weak-password') {
+                        message = 'La contraseña es muy debil';
+                      } else if (e.code == 'email-already-in-use') {
+                        message = 'Ya existe un usuario con ese correo electrónico';
                       }
+
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(message)),
                       );
@@ -136,7 +149,20 @@ class _LoginState extends State<Login> {
                 },
                 child: const Text('Enviar'),
               ),
+              const SizedBox(height: 25.0),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/login');
+                  },
+                  child: const Text(
+                    '¿Ya tienes una cuenta? Inicia sesión',
+                    style: TextStyle(
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
             ],
+            
           ),
         ),
       ),

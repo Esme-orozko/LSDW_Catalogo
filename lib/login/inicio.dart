@@ -59,7 +59,7 @@ class Inicio extends StatelessWidget {
                 Navigator.pushNamed(context, '/crear_usuario');
               },
               label: Text('Registrarse'),
-            )
+            ),
           ],
         )
       ),

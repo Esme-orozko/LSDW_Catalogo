@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class Crear extends StatefulWidget {
-  const Crear({super.key});
+class Login extends StatefulWidget {
+  const Login({super.key});
 
   @override
-  State<Crear> createState() => _CrearState();
+  State<Login> createState() => _LoginState();
 }
 
-class _CrearState extends State<Crear> {
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+class _LoginState extends State<Login> {
   final _formKey = GlobalKey<FormState>();
   bool passwordVisible=false; 
   late String email, password;
-
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +22,6 @@ class _CrearState extends State<Crear> {
           'Rincón del cine',
           style: TextStyle(color: Colors.white),
         ),
-        automaticallyImplyLeading: false,
       ),
 
       body: Form(
@@ -35,6 +32,14 @@ class _CrearState extends State<Crear> {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
+              const Text(
+                'Inicio de sesión',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 28.0),
               Text(
                   "Correo Electrónico",
                   style: TextStyle(
@@ -60,7 +65,7 @@ class _CrearState extends State<Crear> {
                   return null;
                 },
                 onSaved: (value) {
-                  email = value!;
+                  email= value!;
                 },
               ),
               const SizedBox(height: 45.0),
@@ -100,7 +105,7 @@ class _CrearState extends State<Crear> {
                   return null;
                 },
                 onSaved: (value) {
-                  password = value!;
+                  password= value!;
                 },
                  keyboardType: TextInputType.visiblePassword,
                  textInputAction: TextInputAction.done,
@@ -113,27 +118,23 @@ class _CrearState extends State<Crear> {
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
-                  String message = '';
-
+                String message = '';
                   if (_formKey.currentState!.validate()) {
                     _formKey.currentState!.save();
-
                     try {
-                      await _firebaseAuth.createUserWithEmailAndPassword(
-                        email: email.trim(),
-                        password: password.trim(),
+                      await FirebaseAuth.instance.signInWithEmailAndPassword(
+                        email: email,
+                        password: password,
                       );
-
                       if (!context.mounted) return;
                       Navigator.pushReplacementNamed(context, '/home');
 
                     } on FirebaseAuthException catch (e) {
-                      if (e.code == 'weak-password') {
-                        message = 'La contraseña es muy debil';
-                      } else if (e.code == 'email-already-in-use') {
-                        message = 'Ya existe un usuario con ese correo electrónico';
+                      if (e.code == 'invalid-login-credentials') {
+                        message = 'Información invalida';
+                      } else {
+                        message = e.code;
                       }
-
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(message)),
                       );
@@ -142,6 +143,18 @@ class _CrearState extends State<Crear> {
                 },
                 child: const Text('Enviar'),
               ),
+              const SizedBox(height: 25.0),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/crear_usuario');
+                  },
+                  child: const Text(
+                    '¿Aun no tienes una cuenta? Registrate',
+                    style: TextStyle(
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
